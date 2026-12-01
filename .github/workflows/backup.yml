@@ -1,4 +1,4 @@
-# Wöchentliches Backup der Spendly-Daten (Tabelle public.user_data in Supabase).
+# Tägliches Backup der Spendly-Daten (Tabelle public.user_data in Supabase).
 # Der Gratis-Plan von Supabase macht keine Backups, darum dieses hier.
 #
 # Das Repository ist öffentlich: Die Datei wird deshalb mit AES-256 verschlüsselt,
@@ -7,12 +7,12 @@
 #   SUPABASE_SECRET_KEY        Supabase → Project Settings → API Keys → Secret keys → default (sb_secret_…)
 #   BACKUP_PASSPHRASE          lange, eigene Passphrase (im Passwort-Manager speichern)
 # Entschlüsseln: gpg --decrypt spendly-backup-JJJJ-MM-TT.json.gpg > backup.json
-name: Wöchentliches Backup
+name: Tägliches Backup
 
 on:
   schedule:
-    - cron: '23 3 * * 1'   # jeden Montag 03:23 UTC
-  workflow_dispatch:       # von Hand starten: Actions → Wöchentliches Backup → Run workflow
+    - cron: '23 3 * * *'   # jeden Tag 03:23 UTC (04:23 Uhr in der Schweiz, im Sommer 05:23)
+  workflow_dispatch:       # von Hand starten: Actions → Tägliches Backup → Run workflow
 
 permissions:
   contents: read
