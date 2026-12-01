@@ -195,88 +195,6 @@
   </div><!-- /app-shell -->
 
 
-  <!-- ══ MODAL: EINTRAG ══ -->
-  <div class="modal-overlay" id="entryModal">
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="entryModalTitle" tabindex="-1">
-      <div class="modal-handle"></div>
-      <div class="modal-title" id="entryModalTitle">Eintrag hinzufügen</div>
-      <div class="type-toggle" id="typeToggle">
-        <button class="type-btn expense active" id="typeBtnExpense" onclick="setEntryType('expense')"><span class="ico ico-shoppingcart"></span> Ausgabe</button>
-        <button class="type-btn income" id="typeBtnIncome" onclick="setEntryType('income')"><span class="ico ico-coin"></span> Einnahme</button>
-        <button class="type-btn transfer" id="typeBtnTransfer" onclick="trySetTransferType()"><span class="ico ico-transfer"></span> Überweisung</button>
-      </div>
-      <div class="form-row">
-        <div class="form-group">
-          <label class="form-label" for="entryAmount">Betrag</label>
-          <div class="amount-field">
-            <select class="amount-cur" id="entryCurrency" aria-label="Währung" onchange="onFxInput(true)"></select>
-            <input class="form-input amount-step" type="text" inputmode="decimal" id="entryAmount" data-required="amount" data-error="Der Betrag fehlt. Gib einen Betrag über 0 ein." maxlength="15" placeholder="0.00" autocomplete="off" oninput="onFxInput(false)">
-          </div>
-          <div id="fxBox" hidden>
-            <div class="fx-line"><span>= <b id="fxTotal">–</b> <span id="fxFeeNote"></span></span><button type="button" class="fx-edit-btn" id="fxEditBtn" onclick="toggleFxRateEdit()">Kurs ändern</button></div>
-            <div class="fx-detail" id="fxDetail" aria-live="polite"></div>
-            <div class="fx-rate-edit" id="fxRateEdit" hidden>
-              <label for="fxRateInput" id="fxRateLabel">1 EUR =</label>
-              <input class="form-input" type="text" inputmode="decimal" id="fxRateInput" maxlength="12" autocomplete="off" oninput="onFxRateTyped()">
-              <span id="fxRateCur">CHF</span>
-            </div>
-          </div>
-        </div>
-        <div class="form-group" id="entryCategoryGroup">
-          <label class="form-label" for="entryCategory">Kategorie</label>
-          <select class="form-input form-select cat-select" id="entryCategory" data-required="value" data-error="Die Kategorie fehlt. Wähle eine Kategorie aus."></select>
-        </div>
-      </div>
-      <div class="form-group" id="accountSelectGroup">
-        <label class="form-label" for="entryAccount">Konto</label>
-        <select class="form-input form-select" id="entryAccount" onchange="onFxInput(false)" data-required="value" data-error="Das Konto fehlt. Wähle ein Konto aus.">
-          <option value="" disabled selected>Konto auswählen</option>
-        </select>
-      </div>
-      <div class="form-row" id="transferAccountsGroup" hidden>
-        <div class="form-group">
-          <label class="form-label" for="entryFromAccount">Von Konto</label>
-          <select class="form-input form-select" id="entryFromAccount"></select>
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="entryToAccount">Auf Konto</label>
-          <select class="form-input form-select" id="entryToAccount"></select>
-        </div>
-      </div>
-      <div class="form-group toggle-row account-only-row" id="accountOnlyGroup" hidden>
-        <div>
-          <div class="toggle-label">Nur Konto</div>
-          <div class="toggle-sub">Nicht vom Budget abziehen</div>
-        </div>
-        <label class="toggle-switch">
-          <input type="checkbox" id="accountOnlyCheck" aria-label="Nur Konto">
-          <span class="toggle-track"></span>
-        </label>
-      </div>
-      <div class="form-group" id="entryTagsGroup">
-        <label class="form-label" for="entryTagInput">Tags (optional)</label>
-        <div class="tag-input" id="entryTagBox">
-          <span class="tag-input-chips" id="entryTagChips"></span>
-          <input type="text" id="entryTagInput" maxlength="31" placeholder="z.B. #Ferien-Italien" autocomplete="off" autocapitalize="off" spellcheck="false"
-                 role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="entryTagSugg">
-        </div>
-        <div class="tag-sugg" id="entryTagSugg" role="listbox" aria-label="Vorschläge" hidden></div>
-      </div>
-      <div class="form-group">
-        <label class="form-label" for="entryNote">Notiz (optional)</label>
-        <input class="form-input" type="text" id="entryNote" maxlength="100" placeholder="z.B. Migros Wocheneinkauf">
-      </div>
-      <div class="form-group">
-        <label class="form-label" for="entryDate">Datum</label>
-        <input class="form-input" type="date" id="entryDate" onchange="onFxInput(true)">
-      </div>
-      <div class="modal-actions">
-        <button class="btn-cancel" onclick="closeEntryModal()">Abbrechen</button>
-        <button class="btn-save" onclick="saveEntry()">Speichern</button>
-      </div>
-    </div>
-  </div>
-
   <!-- ══ MODAL: BUDGET ══ -->
   <div class="modal-overlay" id="budgetModal">
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="budgetModalTitle" tabindex="-1">
@@ -293,6 +211,7 @@
     </div>
   </div>
 
+  <script src="assets/js/entry-modal.js"></script>
   <script src="assets/js/main.js"></script>
   <script src="assets/js/pages/index.js"></script>
 </body>

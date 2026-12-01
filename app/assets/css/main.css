@@ -1738,3 +1738,56 @@ html.theme-anim *::after {
 :root[data-theme="dark"] .profile-avatar {
   color: #fff;
 }
+
+/* ── EINTRAG-FENSTER: Umschalter Ausgabe/Einnahme/Überweisung (Home + Analyse, siehe entry-modal.js) */
+.type-toggle {
+  position: relative;
+  display: flex;
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  padding: 3px;
+  margin-top: 4px;
+  gap: 3px;
+}
+.type-btn {
+  flex: 1;
+  border: none;
+  background: none;
+  border-radius: 8px;
+  padding: 8px;
+  font-family: inherit;
+  font-size: var(--fs-note);
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--muted);
+  transition: background .18s, color .18s;
+  position: relative;
+  z-index: 1;
+}
+.type-btn.active {
+  color: var(--text);
+}
+/* Gleitender Hintergrund hinter dem gewählten Typ; Position und Breite setzt setEntryType()
+   per --ind-x/--ind-w, weil die Knöpfe je nach Textlänge unterschiedlich breit sind */
+.type-toggle::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  width: var(--ind-w, 0);
+  border-radius: 8px;
+  background: var(--card);
+  box-shadow: var(--shadow-raised);
+  transform: translateX(var(--ind-x, 3px));
+  transition: transform .2s ease, width .2s ease;
+}
+.type-btn.expense {
+  color: var(--danger-text);
+}
+.type-btn.income {
+  color: var(--income-text);
+}
+.type-btn.transfer {
+  color: var(--transfer-text);
+}
