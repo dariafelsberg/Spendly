@@ -640,5 +640,13 @@ window.SPENDLY_I18N.fr = {
  "Als Gast geht nichts an den Server. Deine Einträge liegen nur in diesem Browser auf diesem Gerät. Wer das Gerät mitbenutzt, kann sie sehen.": "En tant qu’invité, rien n’est envoyé au serveur. Tes saisies se trouvent uniquement dans ce navigateur, sur cet appareil. Toute personne qui utilise aussi l’appareil peut les voir.",
  "Als Gast bleibt alles nur auf diesem Gerät.": "En tant qu’invité, tout reste uniquement sur cet appareil.",
  "Als Gast bleiben deine Angaben nur auf diesem Gerät.": "En tant qu’invité, tes données restent uniquement sur cet appareil.",
- "Gastmodus beenden und Daten löschen": "Quitter le mode invité et supprimer les données"
+ "Gastmodus beenden und Daten löschen": "Quitter le mode invité et supprimer les données",
+ "Weiter mit Google": "Continuer avec Google",
+ "oder mit E-Mail": "ou par e-mail",
+ "Einen Moment": "Un instant",
+ "Du wirst mit Google angemeldet.": "Connexion avec Google en cours.",
+ "Anmeldung mit Google hat nicht geklappt, weil die Verbindung unterbrochen wurde. Versuche es nochmals oder melde dich mit E-Mail an.": "La connexion avec Google n’a pas fonctionné, car la connexion a été interrompue. Réessaie ou connecte-toi par e-mail.",
+ "Anmeldung mit Google geht gerade nicht, weil sie noch nicht eingerichtet ist. Melde dich vorerst mit E-Mail an.": "La connexion avec Google n’est pas disponible pour le moment, car elle n’est pas encore configurée. Connecte-toi par e-mail en attendant.",
+ "Anmeldung mit Google abgebrochen, weil du sie bei Google nicht bestätigt hast. Versuche es nochmals oder melde dich mit E-Mail an.": "Connexion avec Google annulée, car tu ne l’as pas confirmée chez Google. Réessaie ou connecte-toi par e-mail.",
+ "Du meldest dich mit Google an. Dafür brauchst du kein Spendly-Passwort.": "Tu te connectes avec Google. Tu n’as donc pas besoin de mot de passe Spendly."
 };

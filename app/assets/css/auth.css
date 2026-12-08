@@ -982,3 +982,29 @@
   line-height: 1.45;
 }
 .guest-login-note[hidden] { display: none; }
+
+/* ══ MIT GOOGLE ANMELDEN ══
+   Gleiche Form wie «Einloggen» (auth-secondary), dazu das farbige G von Google
+   so, wie Google es vorgibt (nicht umfärben). Darunter «oder mit E-Mail». */
+.auth-google {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: var(--sp-xs);
+}
+.auth-google .g-logo { flex: none; }
+.auth-google:disabled { opacity: .6; cursor: progress; }
+.auth-divider-email { margin-top: var(--sp-md); margin-bottom: var(--sp-md); }
+/* Rückkehr von Google: nur ein kurzer Hinweis, bis es weitergeht */
+.oauth-wait[hidden] { display: none; }
+.oauth-wait .auth-sub { margin-bottom: 0; }
+/* Account bearbeiten: Hinweis statt «Passwort ändern», wenn man sich nur mit Google anmeldet */
+.profile-provider-note {
+  margin: var(--sp-sm) 0 0;
+  color: var(--muted);
+  font-size: var(--fs-note);
+  line-height: 1.45;
+}
+.profile-provider-note[hidden],
+.auth-edit-btn[hidden] { display: none; }

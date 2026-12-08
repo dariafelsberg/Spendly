@@ -640,5 +640,13 @@ window.SPENDLY_I18N.nl = {
  "Als Gast geht nichts an den Server. Deine Einträge liegen nur in diesem Browser auf diesem Gerät. Wer das Gerät mitbenutzt, kann sie sehen.": "Als gast gaat er niets naar de server. Je invoeren staan alleen in deze browser op dit apparaat. Wie het apparaat ook gebruikt, kan ze zien.",
  "Als Gast bleibt alles nur auf diesem Gerät.": "Als gast blijft alles alleen op dit apparaat.",
  "Als Gast bleiben deine Angaben nur auf diesem Gerät.": "Als gast blijven je gegevens alleen op dit apparaat.",
- "Gastmodus beenden und Daten löschen": "Gastmodus beëindigen en gegevens verwijderen"
+ "Gastmodus beenden und Daten löschen": "Gastmodus beëindigen en gegevens verwijderen",
+ "Weiter mit Google": "Doorgaan met Google",
+ "oder mit E-Mail": "of met e-mail",
+ "Einen Moment": "Een moment",
+ "Du wirst mit Google angemeldet.": "Je wordt aangemeld met Google.",
+ "Anmeldung mit Google hat nicht geklappt, weil die Verbindung unterbrochen wurde. Versuche es nochmals oder melde dich mit E-Mail an.": "Aanmelden met Google is niet gelukt, omdat de verbinding is onderbroken. Probeer het opnieuw of meld je aan met e-mail.",
+ "Anmeldung mit Google geht gerade nicht, weil sie noch nicht eingerichtet ist. Melde dich vorerst mit E-Mail an.": "Aanmelden met Google kan nu niet, omdat het nog niet is ingesteld. Meld je voorlopig aan met e-mail.",
+ "Anmeldung mit Google abgebrochen, weil du sie bei Google nicht bestätigt hast. Versuche es nochmals oder melde dich mit E-Mail an.": "Aanmelden met Google is geannuleerd, omdat je het niet bij Google hebt bevestigd. Probeer het opnieuw of meld je aan met e-mail.",
+ "Du meldest dich mit Google an. Dafür brauchst du kein Spendly-Passwort.": "Je meldt je aan met Google. Daarvoor heb je geen Spendly-wachtwoord nodig."
 };

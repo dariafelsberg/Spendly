@@ -640,5 +640,13 @@ window.SPENDLY_I18N.it = {
  "Als Gast geht nichts an den Server. Deine Einträge liegen nur in diesem Browser auf diesem Gerät. Wer das Gerät mitbenutzt, kann sie sehen.": "Come ospite non viene inviato nulla al server. Le tue voci si trovano solo in questo browser, su questo dispositivo. Chi usa lo stesso dispositivo può vederle.",
  "Als Gast bleibt alles nur auf diesem Gerät.": "Come ospite tutto resta solo su questo dispositivo.",
  "Als Gast bleiben deine Angaben nur auf diesem Gerät.": "Come ospite i tuoi dati restano solo su questo dispositivo.",
- "Gastmodus beenden und Daten löschen": "Esci dalla modalità ospite ed elimina i dati"
+ "Gastmodus beenden und Daten löschen": "Esci dalla modalità ospite ed elimina i dati",
+ "Weiter mit Google": "Continua con Google",
+ "oder mit E-Mail": "oppure con l’e-mail",
+ "Einen Moment": "Un momento",
+ "Du wirst mit Google angemeldet.": "Accesso con Google in corso.",
+ "Anmeldung mit Google hat nicht geklappt, weil die Verbindung unterbrochen wurde. Versuche es nochmals oder melde dich mit E-Mail an.": "L’accesso con Google non è riuscito perché la connessione si è interrotta. Riprova o accedi con l’e-mail.",
+ "Anmeldung mit Google geht gerade nicht, weil sie noch nicht eingerichtet ist. Melde dich vorerst mit E-Mail an.": "L’accesso con Google al momento non è disponibile perché non è ancora configurato. Per ora accedi con l’e-mail.",
+ "Anmeldung mit Google abgebrochen, weil du sie bei Google nicht bestätigt hast. Versuche es nochmals oder melde dich mit E-Mail an.": "Accesso con Google annullato perché non l’hai confermato su Google. Riprova o accedi con l’e-mail.",
+ "Du meldest dich mit Google an. Dafür brauchst du kein Spendly-Passwort.": "Accedi con Google. Per questo non ti serve una password Spendly."
 };

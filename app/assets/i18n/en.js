@@ -640,5 +640,13 @@ window.SPENDLY_I18N.en = {
  "Als Gast geht nichts an den Server. Deine Einträge liegen nur in diesem Browser auf diesem Gerät. Wer das Gerät mitbenutzt, kann sie sehen.": "As a guest, nothing is sent to the server. Your entries are in this browser on this device only. Anyone who also uses the device can see them.",
  "Als Gast bleibt alles nur auf diesem Gerät.": "As a guest, everything stays on this device only.",
  "Als Gast bleiben deine Angaben nur auf diesem Gerät.": "As a guest, your details stay on this device only.",
- "Gastmodus beenden und Daten löschen": "End guest mode and delete data"
+ "Gastmodus beenden und Daten löschen": "End guest mode and delete data",
+ "Weiter mit Google": "Continue with Google",
+ "oder mit E-Mail": "or with email",
+ "Einen Moment": "One moment",
+ "Du wirst mit Google angemeldet.": "Signing you in with Google.",
+ "Anmeldung mit Google hat nicht geklappt, weil die Verbindung unterbrochen wurde. Versuche es nochmals oder melde dich mit E-Mail an.": "Google sign-in didn't work because the connection was interrupted. Try again or sign in with email.",
+ "Anmeldung mit Google geht gerade nicht, weil sie noch nicht eingerichtet ist. Melde dich vorerst mit E-Mail an.": "Google sign-in isn't available right now because it hasn't been set up yet. Sign in with email for now.",
+ "Anmeldung mit Google abgebrochen, weil du sie bei Google nicht bestätigt hast. Versuche es nochmals oder melde dich mit E-Mail an.": "Google sign-in cancelled because you didn't confirm it with Google. Try again or sign in with email.",
+ "Du meldest dich mit Google an. Dafür brauchst du kein Spendly-Passwort.": "You sign in with Google. You don't need a Spendly password for that."
 };

@@ -55,14 +55,29 @@ function updateProfileAvatar() {
   document.getElementById('profileAvatar').textContent = name.charAt(0).toUpperCase();
 }
 let _profileEmail = '';
+// Benutzername; bei Google-Accounts ohne eigenen Namen der Name von Google
+function _displayName(user) {
+  const m = user.user_metadata || {};
+  return m.username || m.full_name || m.name || '';
+}
+// Hat der Account ein Spendly-Passwort (Anmeldung mit E-Mail) oder nur Google?
+function _hasPassword(user) {
+  const p = (user.app_metadata && user.app_metadata.providers) || [user.app_metadata && user.app_metadata.provider];
+  return p.includes('email');
+}
 function initProfilePage() {
   if (!document.getElementById('profileUsername')) return;
   sb.auth.getSession()
     .then(({ data }) => {
       const user = data.session && data.session.user;
       if (!user) return;
-      document.getElementById('profileUsername').value = (user.user_metadata && user.user_metadata.username) || '';
+      document.getElementById('profileUsername').value = _displayName(user);
       _profileEmail = user.email || '';
+      // Nur mit Google angemeldet: kein Spendly-Passwort, also nichts zu ändern
+      if (!_hasPassword(user)) {
+        document.getElementById('pwChangeBtn').hidden = true;
+        document.getElementById('profileProviderNote').hidden = false;
+      }
       document.getElementById('profileEmail').value = _profileEmail;
       updateProfileAvatar();
     })
@@ -203,7 +218,7 @@ function renderAuthProfile() {
     .then(({ data }) => {
       const user = data.session && data.session.user;
       if (!user) return;
-      nameEl.textContent  = (user.user_metadata && user.user_metadata.username) || '…';
+      nameEl.textContent  = _displayName(user) || '…';
       emailEl.textContent = user.email || '…';
     })
     .catch(() => {});
@@ -220,7 +235,8 @@ if (onLoginPage) {
 }
 
 function initLoginPage() {
-  if (isGuest() && new URLSearchParams(location.search).get('gast') === 'account') showGuestRegister();
+  if (new URLSearchParams(location.search).has('oauth')) { showStep('oauth'); finishGoogleLogin(); }
+  else if (isGuest() && new URLSearchParams(location.search).get('gast') === 'account') showGuestRegister();
   else if (hasAccountOnDevice()) showStep('login'); else showStep('start');
   // Wer als Gast etwas eingetragen hat, erfährt vor dem Einloggen, dass es nicht mitkommt
   const gd = isGuest() && guestData();
@@ -246,7 +262,7 @@ function hasAccountOnDevice() { try { return !!localStorage.getItem(HAS_ACCOUNT_
 // lokal gemerkt und beim ersten Login ins neue Konto übernommen.
 function showStep(step) {
   // Liste hier drin, weil showStep schon beim Laden der Seite läuft (vor späteren const)
-  const AUTH_STEPS = { start: 'startForm', goal: 'goalForm', account: 'accountForm', budget: 'budgetForm', preview: 'previewForm', login: 'loginForm', register: 'registerForm' };
+  const AUTH_STEPS = { start: 'startForm', goal: 'goalForm', account: 'accountForm', budget: 'budgetForm', preview: 'previewForm', login: 'loginForm', register: 'registerForm', oauth: 'oauthWait' };
   // Das Bild mit dem Handy gehört nur zum Start; CSS liest den Schritt aus data-step
   const shell = document.getElementById('authShell');
   const prev = shell ? shell.dataset.step : '';
@@ -444,6 +460,7 @@ function startGuestMode(withOnboarding) {
 }
 // Vom Gastmodus zur Registrierung («Account erstellen» in der App)
 function showGuestRegister() {
+  _guestRegisterView = true;
   showStep('register');
   document.getElementById('registerTitle').textContent = t('Nimm deine Einträge mit');
   document.getElementById('registerSub').textContent = t('Erstelle einen Account. Alles, was du als Gast eingetragen hast, wird übernommen und bleibt gespeichert.');
@@ -467,6 +484,105 @@ function saveGuestForAccount() {
     localStorage.removeItem('budgetApp_unsynced');
     localStorage.setItem('spendly_onboarded', '1');
   } catch (e) {}
+}
+
+// ── MIT GOOGLE ANMELDEN ─────────────────────────────────────
+// Ein Knopf für beides: Gibt es zur Google-Adresse noch keinen Account, legt
+// Supabase ihn an, sonst wird man eingeloggt (gleiche E-Mail wie ein
+// bestehender Account = derselbe Account). Google schickt zurück auf
+// login.html?oauth=google; finishGoogleLogin() macht dort den Rest.
+// Was beim Einrichten eingegeben wurde, merkt sich der Tab bis zur Rückkehr.
+const OAUTH_PENDING_KEY = 'spendly_oauthPending';
+let _guestRegisterView = false;
+function _googleBtns(disabled) {
+  document.querySelectorAll('.auth-google').forEach(b => { b.disabled = disabled; b.setAttribute('aria-busy', disabled ? 'true' : 'false'); });
+}
+async function signInWithGoogle(from) {
+  const errEl = document.getElementById(from === 'login' ? 'loginError' : 'registerError');
+  if (!errEl.dataset.lockout) errEl.textContent = '';
+  _googleBtns(true);
+  // Einloggen: «Angemeldet bleiben» gilt auch hier. Registrieren: immer angemeldet bleiben.
+  const remember = from === 'login' ? document.getElementById('loginRemember').checked : true;
+  setRememberLogin(remember);
+  try {
+    sessionStorage.setItem(OAUTH_PENDING_KEY, JSON.stringify({ from, onb: _onb, guestRegister: _guestRegisterView }));
+  } catch (e) {}
+  let res;
+  try {
+    res = await sb.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: window.location.origin + '/login.html?oauth=google',
+        skipBrowserRedirect: true,
+        queryParams: { prompt: 'select_account' }, // Konto immer wählen lassen (geteilte Geräte)
+      },
+    });
+  } catch (e) { res = { error: e }; }
+  if (res.error || !res.data || !res.data.url) {
+    errEl.textContent = t('Anmeldung mit Google hat nicht geklappt, weil die Verbindung unterbrochen wurde. Versuche es nochmals oder melde dich mit E-Mail an.');
+    _googleBtns(false);
+    return;
+  }
+  // Ist Google bei Supabase (noch) nicht eingeschaltet, zeigt Supabase sonst nur
+  // eine leere Fehlerseite. Kurz vorher fragen; im Zweifel einfach weiter.
+  try {
+    const check = await fetch(res.data.url, { redirect: 'manual' });
+    if (check.type !== 'opaqueredirect' && check.status >= 400) {
+      errEl.textContent = t('Anmeldung mit Google geht gerade nicht, weil sie noch nicht eingerichtet ist. Melde dich vorerst mit E-Mail an.');
+      _googleBtns(false);
+      return;
+    }
+  } catch (e) {}
+  window.location.href = res.data.url;
+}
+
+// Zurück von Google. Neuer Account: Gast-Stand bzw. Angaben aus dem Einrichten
+// übernehmen (wie bei der Registrierung) und den Namen von Google als
+// Benutzernamen setzen. Bestehender Account: wie Einloggen (Gast-Stand verfällt).
+async function finishGoogleLogin() {
+  let pending = {};
+  try {
+    pending = JSON.parse(sessionStorage.getItem(OAUTH_PENDING_KEY)) || {};
+    sessionStorage.removeItem(OAUTH_PENDING_KEY);
+  } catch (e) {}
+  if (pending.onb) Object.assign(_onb, pending.onb);
+  const hash = new URLSearchParams((SB_INITIAL_HASH || '').replace(/^#/, ''));
+  const urlError = hash.get('error') || new URLSearchParams(location.search).get('error');
+  history.replaceState(null, '', location.pathname);
+
+  let session = null;
+  if (!urlError) {
+    try { session = (await sb.auth.getSession()).data.session; } catch (e) {}
+  }
+  if (!session) { _googleFailed(pending, urlError); return; }
+
+  const user = session.user;
+  const isNew = Math.abs(Date.parse(user.last_sign_in_at) - Date.parse(user.created_at)) < 60 * 1000;
+  clearAttempts();
+  markHasAccount();
+  if (isNew) {
+    if (isGuest()) saveGuestForAccount(); else saveOnboardingData();
+    try { localStorage.setItem('spendly_firstEntryHint', '1'); } catch (_) {}
+    const meta = user.user_metadata || {};
+    if (!meta.username) {
+      const username = String(meta.full_name || meta.name || (user.email || '').split('@')[0] || '').trim().slice(0, 30);
+      try { await sb.auth.updateUser({ data: _onb.goal ? { username, goal: _onb.goal } : { username } }); } catch (e) {}
+    }
+  } else {
+    endGuest(); // wie beim Einloggen mit E-Mail
+  }
+  window.location.replace('index.html');
+}
+function _googleFailed(pending, urlError) {
+  if (pending.from === 'register') {
+    if (pending.guestRegister && isGuest()) showGuestRegister(); else showStep('register');
+  } else {
+    showStep('login');
+  }
+  const errEl = document.getElementById(pending.from === 'register' ? 'registerError' : 'loginError');
+  errEl.textContent = urlError === 'access_denied'
+    ? t('Anmeldung mit Google abgebrochen, weil du sie bei Google nicht bestätigt hast. Versuche es nochmals oder melde dich mit E-Mail an.')
+    : t('Anmeldung mit Google hat nicht geklappt, weil die Verbindung unterbrochen wurde. Versuche es nochmals oder melde dich mit E-Mail an.');
 }
 
 function goLogin() {

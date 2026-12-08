@@ -46,7 +46,8 @@
       </label>
     </div>
     <div class="auth-error" id="profileError"></div>
-    <button class="auth-edit-btn" onclick="openPasswordModal()">Passwort ändern<span class="ico ico-arrow-right" aria-hidden="true"></span></button>
+    <p class="profile-provider-note" id="profileProviderNote" hidden>Du meldest dich mit Google an. Dafür brauchst du kein Spendly-Passwort.</p>
+    <button class="auth-edit-btn" id="pwChangeBtn" onclick="openPasswordModal()">Passwort ändern<span class="ico ico-arrow-right" aria-hidden="true"></span></button>
     <button class="btn-save profile-save" id="profileSaveBtn" onclick="saveProfile()">Speichern</button>
     <button class="auth-delete-btn" onclick="openDeleteAccountModal()">Account löschen</button>
   </main>
