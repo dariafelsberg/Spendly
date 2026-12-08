@@ -63,10 +63,57 @@ sb.auth.onAuthStateChange((event, session) => {
   sbUserId      = session ? session.user.id      : null;
 });
 
+// ── GASTMODUS ───────────────────────────────────────────────
+// Spendly ohne Account ausprobieren. Im Gastmodus geht nichts an den Server:
+// Der Stand liegt nur im localStorage dieses Browsers (gleiches Format wie
+// budgetApp_v2, aber eigener Schlüssel) und bleibt wie ein Warenkorb erhalten,
+// auch wenn der Tab zugeht. Weg ist er erst, wenn man den Gastmodus beendet,
+// einen Account erstellt (dann kommt er mit, siehe saveGuestForAccount in
+// auth.js) oder die Browserdaten löscht. Daria, 2026-12-08.
+const GUEST_KEY      = 'spendly_guest';      // '1' = Gastmodus aktiv
+const GUEST_DATA_KEY = 'spendly_guestData';  // Stand des Gasts
+const GUEST_SEEN_KEY = 'spendly_guestSeen';  // Hinweise, die in diesem Tab schon kamen (sessionStorage)
+function isGuest() {
+  try { return localStorage.getItem(GUEST_KEY) === '1'; } catch (e) { return false; }
+}
+function startGuest(data) {
+  try {
+    localStorage.setItem(GUEST_KEY, '1');
+    sessionStorage.removeItem(GUEST_SEEN_KEY);
+    if (data) localStorage.setItem(GUEST_DATA_KEY, JSON.stringify(data));
+    else localStorage.removeItem(GUEST_DATA_KEY);
+  } catch (e) {}
+}
+function endGuest() {
+  try {
+    localStorage.removeItem(GUEST_KEY);
+    localStorage.removeItem(GUEST_DATA_KEY);
+    sessionStorage.removeItem(GUEST_SEEN_KEY);
+  } catch (e) {}
+}
+function guestData() {
+  try { return JSON.parse(localStorage.getItem(GUEST_DATA_KEY)) || null; } catch (e) { return null; }
+}
+// Merkt sich pro Tab, welcher Hinweis schon kam (damit er nicht bei jedem Seitenwechsel erscheint)
+function guestSeen(what, mark) {
+  try {
+    const list = (sessionStorage.getItem(GUEST_SEEN_KEY) || '').split(',');
+    if (mark && !list.includes(what)) sessionStorage.setItem(GUEST_SEEN_KEY, list.concat(what).filter(Boolean).join(','));
+    return list.includes(what);
+  } catch (e) { return true; }
+}
+const GUEST = isGuest();
+if (GUEST) document.documentElement.classList.add('is-guest');
+
 // Leitet auf login.html um, wenn keine gültige Sitzung besteht (immer die
 // ganze Seite, auch aus den eingebetteten Einstellungen).
-// Gibt die Sitzung zurück (oder null).
+// Gibt die Sitzung zurück (oder null). Im Gastmodus bleibt man in der App;
+// nur «Account bearbeiten» gibt es ohne Account nicht.
 function requireLogin() {
+  if (GUEST) {
+    if (/account\.html$/.test(location.pathname)) window.top.location.replace('settings.html');
+    return Promise.resolve(null);
+  }
   return sb.auth.getSession()
     .then(({ data }) => {
       if (!data.session) { window.top.location.replace('login.html'); return null; }

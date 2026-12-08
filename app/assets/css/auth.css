@@ -949,3 +949,36 @@
 
 /* Dunkelmodus: weisse Schrift auf Pink-Flächen braucht das dunklere Button-Pink (--primary ist dort heller) */
 :root[data-theme="dark"] .onb-goal:has(input:checked) .onb-goal-ico { background: var(--btn); }
+
+/* ── GASTMODUS: «Ohne Account ausprobieren» mit dem Hinweis direkt darunter.
+   Gleich gross wie Lauftext, damit der Weg ohne Account gefunden wird, aber
+   als Textlink klar hinter «Los geht’s» und «Einloggen». */
+.guest-entry {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: var(--sp-sm);
+  text-align: center;
+}
+.guest-entry[hidden] { display: none; }
+.guest-entry .auth-reset-link {
+  margin-top: 0;
+  min-height: 44px;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.guest-entry .onb-hint { margin-top: 0; }
+/* Vor dem Einloggen als Gast: was mit den Gast-Einträgen passiert */
+.guest-login-note {
+  margin: 0 0 var(--sp-md);
+  padding: var(--sp-sm);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-note);
+  line-height: 1.45;
+}
+.guest-login-note[hidden] { display: none; }

@@ -45,8 +45,21 @@
     <section class="settings-group" aria-labelledby="grpAccount">
       <h2 class="settings-group-title" id="grpAccount">Account</h2>
 
+      <!-- GASTMODUS: steht statt der Anmeldung, solange man ohne Account unterwegs ist -->
+      <div class="settings-section settings-guest guest-only">
+        <div class="settings-section-header">
+          <span class="settings-section-icon"><span class="ico ico-clock"></span></span>
+          <div>
+            <div class="settings-section-title">Gastmodus</div>
+            <div class="settings-section-sub">Nur auf diesem Gerät gespeichert</div>
+          </div>
+        </div>
+        <p class="guest-note">Deine Einträge liegen nur in diesem Browser. Löschst du die Browserdaten, sind sie weg. Mit einem Account nimmst du alles mit.</p>
+        <button type="button" class="btn-save guest-cta" onclick="goRegisterFromGuest()">Account erstellen</button>
+      </div>
+
       <!-- ANMELDUNG -->
-      <div class="settings-section settings-auth" id="authProfile">
+      <div class="settings-section settings-auth account-only" id="authProfile">
         <div class="settings-section-header">
           <span class="settings-section-icon"><span class="ico ico-user"></span></span>
           <div>
@@ -213,7 +226,12 @@
           </button>
         </div>
         <!-- Vertrauenshinweis: Angaben wie in datenschutz.html (Rechenzentrum, HTTPS, jeder sieht nur seine Daten) -->
-        <p class="data-trust">
+        <p class="data-trust guest-only">
+          <span class="ico ico-key" aria-hidden="true"></span>
+          <span><span>Als Gast geht nichts an den Server. Deine Einträge liegen nur in diesem Browser auf diesem Gerät. Wer das Gerät mitbenutzt, kann sie sehen.</span>
+            <a href="datenschutz.html" target="_top">Mehr zum Datenschutz</a></span>
+        </p>
+        <p class="data-trust account-only">
           <span class="ico ico-key" aria-hidden="true"></span>
           <span><span>Deine Daten liegen in einem Rechenzentrum in Frankfurt (EU). Die Verbindung ist verschlüsselt, und jeder Account sieht nur seine eigenen Daten.</span>
             <a href="datenschutz.html" target="_top">Mehr zum Datenschutz</a></span>
@@ -244,7 +262,11 @@
     </section>
 
     <!-- ABMELDEN: ganz unten, damit man es nicht aus Versehen antippt -->
-    <button type="button" class="logout-btn" onclick="logout()">Abmelden</button>
+    <button type="button" class="logout-btn account-only" onclick="logout()">Abmelden</button>
+    <!-- Gast: unten «Account erstellen» statt «Abmelden» (Daria). Beenden bleibt als kleiner Link,
+         weil die Gastdaten auf dem Gerät liegen bleiben (z.B. an einem geteilten Computer). -->
+    <button type="button" class="logout-btn guest-only" onclick="goRegisterFromGuest()">Account erstellen</button>
+    <button type="button" class="guest-end-link guest-only" onclick="endGuestMode()">Gastmodus beenden und Daten löschen</button>
 
     <!-- RECHTLICHES -->
     <nav class="legal-links">

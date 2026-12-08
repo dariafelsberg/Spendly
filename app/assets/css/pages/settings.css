@@ -785,3 +785,29 @@ a.settings-action { text-decoration: none; }
   .emoji-tile-hint { display: block; }
   .emoji-tile:hover { border-color: var(--primary); }
 }
+
+/* ── GASTMODUS: Abschnitt statt «Anmeldung» */
+.guest-note {
+  margin: var(--sp-sm) 0 0;
+  font-size: var(--fs-note);
+  line-height: 1.45;
+  color: var(--muted);
+}
+.guest-cta {
+  display: block;
+  width: 100%;
+  margin-top: var(--sp-md);
+}
+.guest-end-link {
+  display: block;
+  margin: var(--sp-sm) auto 0;
+  min-height: 44px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: var(--fs-note);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}

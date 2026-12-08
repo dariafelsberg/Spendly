@@ -220,7 +220,11 @@ if (onLoginPage) {
 }
 
 function initLoginPage() {
-  if (hasAccountOnDevice()) showStep('login'); else showStep('start');
+  if (isGuest() && new URLSearchParams(location.search).get('gast') === 'account') showGuestRegister();
+  else if (hasAccountOnDevice()) showStep('login'); else showStep('start');
+  // Wer als Gast etwas eingetragen hat, erfährt vor dem Einloggen, dass es nicht mitkommt
+  const gd = isGuest() && guestData();
+  if (gd && ((gd.entries || []).length || (gd.accounts || []).length || gd.budget)) document.getElementById('guestLoginNote').hidden = false;
   updateLockoutUI();
   setInterval(updateLockoutUI, 1000);
 
@@ -427,6 +431,44 @@ function saveOnboardingData() {
   } catch (e) {}
 }
 
+// ── GASTMODUS (siehe supabase.js) ────────────────────────────
+// Ohne Account in die App. Aus dem letzten Einrichtungsschritt kommen Konto und
+// Budget mit, damit man gleich mit den eigenen Angaben weitermacht.
+function startGuestMode(withOnboarding) {
+  let data = null;
+  if (withOnboarding && (_onb.account || _onb.budget > 0)) {
+    data = { budget: _onb.budget || 0, accounts: _onb.account ? [_onb.account] : [] };
+  }
+  startGuest(data);
+  window.location.href = 'index.html';
+}
+// Vom Gastmodus zur Registrierung («Account erstellen» in der App)
+function showGuestRegister() {
+  showStep('register');
+  document.getElementById('registerTitle').textContent = t('Nimm deine Einträge mit');
+  document.getElementById('registerSub').textContent = t('Erstelle einen Account. Alles, was du als Gast eingetragen hast, wird übernommen und bleibt gespeichert.');
+  document.getElementById('registerGuestEntry').hidden = true;
+  const dots = document.querySelector('#registerForm .onb-progress');
+  if (dots) dots.hidden = true;
+  // Zurück führt in die App, nicht in die Einrichtung
+  document.querySelectorAll('#registerForm .auth-back, #registerForm .onb-back-bottom').forEach(b => {
+    b.onclick = () => { window.location.href = 'index.html'; };
+  });
+}
+// Nach der Registrierung aus dem Gastmodus: Gast-Stand wie beim Einrichten als
+// lokalen Stand ablegen. main.js lädt ihn beim ersten Login ins neue Konto hoch.
+function saveGuestForAccount() {
+  const data = guestData();
+  endGuest();
+  if (!data) return;
+  try {
+    localStorage.setItem('budgetApp_v2', JSON.stringify(data));
+    localStorage.removeItem('budgetApp_owner');
+    localStorage.removeItem('budgetApp_unsynced');
+    localStorage.setItem('spendly_onboarded', '1');
+  } catch (e) {}
+}
+
 function goLogin() {
   const email = document.getElementById('regEmail').value.trim();
   if (email) document.getElementById('loginIdentifier').value = email;
@@ -555,6 +597,7 @@ async function handleLogin(event) {
     if (!result.error) {
         clearAttempts();
         markHasAccount();
+        endGuest(); // Gast-Stand gehört nicht zum Account, mit dem man sich anmeldet
         window.location.href = "index.html";
     } else if (!result.error.status) {
         // supabase-js meldet Netzwerkfehler als Fehler ohne HTTP-Status
@@ -615,7 +658,7 @@ async function handleRegister(event) {
     }
 
     markHasAccount();
-    saveOnboardingData();
+    if (isGuest()) saveGuestForAccount(); else saveOnboardingData();
     // Neue Nutzer: auf der Startseite Hinweis zum ersten Eintrag zeigen
     try { localStorage.setItem('spendly_firstEntryHint', '1'); } catch (_) {}
     if (data.session) {

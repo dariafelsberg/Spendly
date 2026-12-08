@@ -1791,3 +1791,76 @@ html.theme-anim *::after {
 .type-btn.transfer {
   color: var(--transfer-text);
 }
+
+/* ── GASTMODUS (ohne Account, siehe supabase.js «GASTMODUS»)
+   Dunkle Leiste ganz oben, gleiche Fläche wie die Meldungen (--ink): Sie ist ein
+   Hinweis, kein Teil der Kopfzeile. Sie bleibt auf jeder Seite stehen und lässt
+   sich nicht wegklicken, weil nichts gespeichert wird. */
+html:not(.is-guest) .guest-only { display: none !important; }
+html.is-guest .account-only { display: none !important; }
+.guest-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-sm);
+  padding: calc(var(--sp-xs) + env(safe-area-inset-top)) var(--sp-md) var(--sp-xs);
+  margin-top: calc(-1 * env(safe-area-inset-top));
+  background: var(--ink);
+  color: #fff;
+}
+.guest-bar-ico {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, .12);
+}
+.guest-bar .ico { scale: none; }
+.guest-bar-text {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--fs-note);
+  line-height: 1.4;
+  color: rgba(255, 255, 255, .85);
+}
+.guest-bar-text b { color: #fff; font-weight: 700; }
+.guest-bar-btn {
+  flex-shrink: 0;
+  min-height: 36px;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  background: var(--btn);
+  color: #fff;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: var(--fs-note);
+  cursor: pointer;
+}
+.guest-bar-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+/* Die Leiste deckt jetzt die Statusleiste ab: Kopfzeile darunter ohne den Platz dafür */
+html.is-guest:not(.embed-mode) .topbar,
+html.is-guest:not(.embed-mode) .settings-topbar {
+  margin-top: 0;
+  padding-top: var(--sp-lg);
+}
+@media (max-width: 380px) {
+  .guest-bar-ico { display: none; }
+}
+@media (min-width: 1024px) {
+  .guest-bar {
+    padding: var(--sp-sm) var(--sp-xl);
+    margin-top: 0;
+  }
+  .guest-bar-text { font-size: var(--fs-body); }
+  .guest-bar-btn { font-size: var(--fs-body); padding: 8px 16px; }
+  html.is-guest:not(.embed-mode) .topbar,
+  html.is-guest:not(.embed-mode) .settings-topbar { padding-top: var(--sp-xl); }
+}
+.toast-guest .toast-icon { background: var(--btn); color: #fff; } /* Gastmodus: Uhr, «nur vorübergehend» */
+@media (max-width: 599px) {
+  .guest-bar-more { display: none; }
+}

@@ -45,6 +45,11 @@
         <button class="btn-save auth-submit" type="submit">Los geht’s</button>
         <div class="auth-divider"><span>Schon einen Account?</span></div>
         <button type="button" class="auth-secondary" onclick="goLogin()">Einloggen</button>
+        <!-- Gastmodus: gleich in die App, ohne Account. Der Hinweis steht direkt beim Knopf. -->
+        <div class="guest-entry">
+          <button type="button" class="auth-reset-link" onclick="startGuestMode(false)">Ohne Account ausprobieren</button>
+          <p class="onb-hint">Als Gast bleibt alles nur auf diesem Gerät.</p>
+        </div>
       </form>
 
       <!-- ══ EINRICHTEN 1: Ziel (fragen statt erklären, Antwort passt die Texte an) ══ -->
@@ -167,6 +172,7 @@
         </div>
         <h1 class="auth-title">Einloggen</h1>
         <p class="auth-sub">Schön, dass du wieder da bist.</p>
+        <p class="guest-login-note" id="guestLoginNote" hidden>Was du als Gast eingetragen hast, wird beim Einloggen nicht übernommen. Willst du es behalten, erstelle stattdessen einen neuen Account.</p>
         <div class="form-group">
           <label class="form-label" for="loginIdentifier">E-Mail</label>
           <input class="form-input" type="email" id="loginIdentifier" autocomplete="email" required>
@@ -222,6 +228,10 @@
         <div class="onb-actions">
           <button type="button" class="auth-secondary onb-back-bottom" onclick="showStep('preview')">Zurück</button>
           <button class="btn-save auth-submit" type="submit">Account erstellen</button>
+        </div>
+        <div class="guest-entry" id="registerGuestEntry">
+          <button type="button" class="auth-reset-link" onclick="startGuestMode(true)">Ohne Account weiter</button>
+          <p class="onb-hint">Als Gast bleiben deine Angaben nur auf diesem Gerät.</p>
         </div>
       </form>
 

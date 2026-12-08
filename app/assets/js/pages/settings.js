@@ -562,6 +562,13 @@ function updateContactCount() {
   document.getElementById('contactCount').textContent = n.toLocaleString(I18N.locale) + ' / ' + (2000).toLocaleString(I18N.locale);
 }
 function openContactModal() {
+  // Die Antwort braucht eine E-Mail-Adresse: als Gast direkt per E-Mail schreiben
+  if (GUEST) {
+    showToast('Formular nur mit Account', { type: 'error', key: 'contact',
+      text: 'Ohne Account wissen wir nicht, wohin die Antwort soll. Schreib uns direkt per E-Mail.',
+      action: { label: 'Per E-Mail schreiben', onClick: () => { location.href = document.getElementById('helpMail').href; } } });
+    return;
+  }
   // Ein angefangener Text bleibt stehen, wenn das Fenster ohne Senden geschlossen wurde
   if (!document.getElementById('contactMessage').value && !document.getElementById('contactSubject').value) document.querySelector('input[name="contactTopic"][value="question"]').checked = true;
   updateContactCount();

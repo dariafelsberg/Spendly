@@ -243,6 +243,7 @@ setTimeout(_finishLoad, 6000);
 // Sofort aus localStorage laden (damit die UI nicht leer flackert)
 // Danach asynchron vom Server nachladen und überschreiben
 function loadState() {
+  if (GUEST) { _loadGuestState(); return; }
   try {
     const s = localStorage.getItem('budgetApp_v2');
     if (s) Object.assign(state, JSON.parse(s));
@@ -355,6 +356,7 @@ function _payload() {
 }
 
 function _persistLocal() {
+  if (GUEST) { try { localStorage.setItem(GUEST_DATA_KEY, JSON.stringify(_payload())); } catch (e) {} return; }
   localStorage.setItem('budgetApp_v2', JSON.stringify(_payload()));
 }
 
@@ -367,6 +369,7 @@ function _markSynced(data) {
 
 function saveState() {
   _persistLocal();
+  if (GUEST) return; // Gast: nur auf diesem Gerät, nichts an den Server
   try { localStorage.setItem(UNSYNCED_KEY, '1'); } catch(e) {}
   // Vor dem ersten Server-Abgleich ist unbekannt, was sich geändert hat;
   // loadState() sendet die Änderungen dann nach (Markierung ist gesetzt).
@@ -426,6 +429,57 @@ function _notifySyncProblem(title, text, type) {
   setTimeout(() => showToast(title, { type, text, sticky: true, key: 'sync',
     action: { label: 'Erneut versuchen', replace: true, onClick: _pushToServer } }), firstTime ? 1700 : 0); // erst nach "Gespeichert"
 }
+
+// ── GASTMODUS (siehe supabase.js) ─────────────────────────────
+// Stand nur aus dem eigenen Gast-Schlüssel, nie aus budgetApp_v2: Dort kann
+// die Kopie eines Accounts liegen, die den Gast nichts angeht.
+function _loadGuestState() {
+  const data = guestData();
+  if (data) Object.assign(state, data);
+  sanitizeState();
+  serverLoaded = true; // es gibt keinen Server-Abgleich, auf den gewartet werden muss
+  applyDueRecurring();
+  document.addEventListener('DOMContentLoaded', _finishLoad);
+}
+function goRegisterFromGuest() { window.top.location.href = 'login.html?gast=account'; }
+// Gast beenden: alles im Tab löschen und zurück zum Start. Erst nach dem
+// zweiten Tippen (Knopf in der Meldung), weil es sich nicht rückgängig machen lässt.
+function endGuestMode() {
+  showToast('Gastmodus beenden?', { type: 'deleted', sticky: true, key: 'guest',
+    text: 'Alles, was du als Gast eingetragen hast, wird gelöscht. Erstelle vorher einen Account, wenn du es behalten willst.',
+    action: { label: 'Beenden und löschen', onClick: () => { endGuest(); window.top.location.href = 'login.html'; } } });
+}
+// Kurzer Satz für Meldungen nach dem Speichern
+const _GUEST_SAVED = 'Auf diesem Gerät gespeichert';
+function _guestBar() {
+  const bar = document.createElement('div');
+  bar.className = 'guest-bar';
+  bar.setAttribute('role', 'note');
+  bar.innerHTML = `
+    <span class="guest-bar-ico" aria-hidden="true"><span class="ico ico-clock"></span></span>
+    <p class="guest-bar-text"><b></b> <span></span> <span class="guest-bar-more"></span></p>
+    <button type="button" class="guest-bar-btn"></button>`;
+  bar.querySelector('b').textContent = t('Gastmodus.');
+  // Auf dem Handy nur der erste Satz, damit die Leiste schmal bleibt
+  bar.querySelector('.guest-bar-text span').textContent = t('Nur auf diesem Gerät gespeichert.');
+  bar.querySelector('.guest-bar-more').textContent = t('Mit einem Account sind deine Einträge gesichert und auf allen Geräten da.');
+  const btn = bar.querySelector('.guest-bar-btn');
+  btn.textContent = t('Account erstellen');
+  btn.onclick = goRegisterFromGuest;
+  return bar;
+}
+document.addEventListener('DOMContentLoaded', () => {
+  if (!GUEST || window.top !== window) return; // Leiste und Hinweise nicht im Menü-Fenster (iframe)
+  // Vor .app-shell, nicht darin: Ab 768px ist die Shell ein Raster mit festen Zeilen
+  const shell = document.querySelector('.app-shell');
+  document.body.insertBefore(_guestBar(), shell && shell.parentNode === document.body ? shell : document.body.firstChild);
+  // Einmal pro Tab ausführlich erklären, was Gastmodus heisst
+  if (!guestSeen('welcome', true)) {
+    setTimeout(() => showToast('Du nutzt Spendly als Gast', { type: 'guest', sticky: true, key: 'guest',
+      text: 'Deine Einträge bleiben nur in diesem Browser auf diesem Gerät. Löschst du die Browserdaten, sind sie weg. Mit einem Account sind sie gesichert.',
+      action: { label: 'Account erstellen', onClick: goRegisterFromGuest } }), 400);
+  }
+});
 
 // ── APP MENU (Header-Icon-Overlay) ────────────────────────────
 let _appMenuCloseTimer = null;
@@ -744,7 +798,7 @@ document.addEventListener('keydown', e => {
 // Mehrere Meldungen stapeln sich untereinander (höchstens 3). Fliegt eine weg,
 // rutschen die darunter nach oben nach. Mit key wird eine bestehende Meldung
 // an ihrem Platz ersetzt statt eine neue angehängt (z. B. derselbe Fehler zweimal).
-const _TOAST_ICON = { success: 'ico-check', error: 'ico-banned', offline: 'ico-wifi-off', deleted: 'ico-trash' };
+const _TOAST_ICON = { success: 'ico-check', error: 'ico-banned', offline: 'ico-wifi-off', deleted: 'ico-trash', guest: 'ico-clock' };
 const _TOAST_MAX = 3;
 function _toastStack() {
   let stack = document.getElementById('toastStack');
@@ -769,6 +823,15 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function showToast(title, { text = '', type = 'success', action = null, duration, sticky = false, key = null } = {}) {
+  // Gast: «Gespeichert» wäre falsch. Beim ersten Mal erklären, danach kurz bestätigen.
+  if (GUEST && title === 'Gespeichert') {
+    title = _GUEST_SAVED;
+    type = 'guest';
+    if (!guestSeen('saved', true)) {
+      text = 'Nur in diesem Browser. Mit einem Account ist es gesichert und auf allen Geräten da.';
+      action = { label: 'Account erstellen', onClick: goRegisterFromGuest };
+    }
+  }
   const stack = _toastStack();
   let item = key ? [...stack.children].find(x => x.dataset.key === key && !x.classList.contains('leaving')) : null;
   const isNew = !item;
