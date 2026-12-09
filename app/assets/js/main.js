@@ -76,7 +76,7 @@ let state = {
   appliedRecurringMonths: [],
   customExpenseCats: [], customIncomeCats: [],
   goals: [], debts: [],
-  currency: 'CHF', lang: null,   // Hauptwährung und Sprache (mit dem Account synchronisiert)
+  currency: cur(), lang: null,   // Hauptwährung (neu: Vorschlag nach Land, siehe i18n.js) und Sprache (mit dem Account synchronisiert)
   entryType: 'expense', editId: null,
   accountEditId: null, recurringEditId: null, recurringType: 'income',
   customCatEditId: null, customCatType: 'expense',
@@ -335,7 +335,7 @@ function _claimLocalData(userId) {
   let owner = null;
   try { owner = localStorage.getItem(OWNER_KEY); } catch(e) {}
   if (owner && owner !== userId) {
-    Object.assign(state, { currency: 'CHF', lang: null,
+    Object.assign(state, { currency: I18N.defaultCur, lang: null,
       balance: 0, budget: 0, entries: [], accounts: [],
       recurringIncome: [], recurringExpense: [], recurringTransfers: [],
       appliedRecurringMonths: [], customExpenseCats: [], customIncomeCats: [],

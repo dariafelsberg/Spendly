@@ -16,14 +16,62 @@
  * Gerätesprache, sonst Deutsch. Mit dem Account synchronisiert über state.lang
  * (siehe main.js).
  *
- * Währung: cur() ist die Hauptwährung (localStorage «spendly_cur», Standard CHF).
+ * Währung: cur() ist die Hauptwährung (localStorage «spendly_cur»). Ohne Wahl
+ * schlägt Spendly die Währung des Landes vor, in dem das Gerät steht (Zeitzone,
+ * sonst Region der Gerätesprache, sonst CHF). Zahlen und Datum folgen ebenfalls
+ * diesem Land, z. B. 1'234.50 in der Schweiz, 1.234,50 in Deutschland.
  */
 (function () {
   var LANGS = ['de', 'fr', 'it', 'en', 'nl'];
   // Sprachen in ihrer eigenen Schreibweise, damit man sie auch ohne Deutsch findet
   var LANG_NAMES = { de: 'Deutsch', fr: 'Français', it: 'Italiano', en: 'English', nl: 'Nederlands' };
-  // Zahlen- und Datumsformat pro Sprache (Schweizer Varianten, Niederländisch wie in den Niederlanden)
+  // Zahlen- und Datumsformat pro Sprache, wenn das Land unbekannt ist (Schweizer Varianten, Niederländisch wie in den Niederlanden)
   var LOCALES = { de: 'de-CH', fr: 'fr-CH', it: 'it-CH', en: 'en-CH', nl: 'nl-NL' };
+
+  // ── Land des Geräts (für Startwährung und Zahlenformat)
+  // Zuerst die Zeitzone: Sie stimmt auch, wenn jemand das Handy auf Englisch (USA) eingestellt hat.
+  var TZ_COUNTRY = {
+    Zurich: 'CH', Vaduz: 'LI', Berlin: 'DE', Busingen: 'DE', Vienna: 'AT', Paris: 'FR', Monaco: 'MC', Rome: 'IT',
+    San_Marino: 'SM', Vatican: 'VA', Amsterdam: 'NL', Brussels: 'BE', Luxembourg: 'LU', Madrid: 'ES', Lisbon: 'PT',
+    Dublin: 'IE', Helsinki: 'FI', Athens: 'GR', Bratislava: 'SK', Ljubljana: 'SI', Tallinn: 'EE', Riga: 'LV',
+    Vilnius: 'LT', Malta: 'MT', Zagreb: 'HR', Andorra: 'AD', London: 'GB', Copenhagen: 'DK', Stockholm: 'SE',
+    Oslo: 'NO', Warsaw: 'PL', Prague: 'CZ', Budapest: 'HU', Bucharest: 'RO', Sofia: 'BG', Istanbul: 'TR'
+  };
+  var EURO = ['DE', 'AT', 'FR', 'MC', 'IT', 'SM', 'VA', 'NL', 'BE', 'LU', 'ES', 'PT', 'IE', 'FI', 'GR', 'SK', 'SI',
+    'EE', 'LV', 'LT', 'MT', 'CY', 'HR', 'AD', 'ME', 'XK'];
+  var COUNTRY_CUR = {
+    CH: 'CHF', LI: 'CHF', GB: 'GBP', US: 'USD', CA: 'CAD', AU: 'AUD', NZ: 'NZD', DK: 'DKK', SE: 'SEK', NO: 'NOK',
+    PL: 'PLN', CZ: 'CZK', HU: 'HUF', RO: 'RON', BG: 'BGN', TR: 'TRY', IS: 'ISK', JP: 'JPY', IN: 'INR', ZA: 'ZAR',
+    SG: 'SGD', HK: 'HKD', BR: 'BRL', MX: 'MXN'
+  };
+  function country() {
+    try {
+      var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+      var c = TZ_COUNTRY[tz.split('/').pop()];
+      if (c && tz.indexOf('Europe/') === 0) return c;
+      if (/^America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Detroit)$/.test(tz) || tz === 'Pacific/Honolulu') return 'US';
+    } catch (e) {}
+    var list = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || ''];
+    for (var i = 0; i < list.length; i++) {
+      var m = String(list[i] || '').match(/^[a-z]{2,3}-([A-Z]{2})$/i);
+      if (m) return m[1].toUpperCase();
+    }
+    return '';
+  }
+  var COUNTRY = country();
+  function defaultCur() {
+    if (EURO.indexOf(COUNTRY) >= 0) return 'EUR';
+    return COUNTRY_CUR[COUNTRY] || 'CHF';
+  }
+  // Zahlenformat: Sprache + Land (de-DE, fr-FR …), wenn der Browser das kennt
+  function localeFor(l) {
+    if (!COUNTRY) return LOCALES[l];
+    try {
+      var tag = l + '-' + COUNTRY;
+      if (Intl.NumberFormat.supportedLocalesOf([tag]).length) return tag;
+    } catch (e) {}
+    return LOCALES[l];
+  }
 
   function detect() {
     // ?lang=fr von der Landingpage: gilt als Wahl und wird gemerkt
@@ -71,12 +119,12 @@
     'INR', 'ISK', 'JPY', 'KRW', 'MXN', 'MYR', 'NOK', 'NZD', 'PHP', 'PLN', 'RON', 'SEK', 'SGD', 'THB', 'TRY', 'ZAR'];
   function cur() {
     try { var c = localStorage.getItem('spendly_cur'); if (CURRENCIES.indexOf(c) >= 0) return c; } catch (e) {}
-    return 'CHF';
+    return defaultCur();
   }
   var _curNames = null;
   function currencyName(code) {
     try {
-      if (!_curNames) _curNames = new Intl.DisplayNames([LOCALES[lang]], { type: 'currency' });
+      if (!_curNames) _curNames = new Intl.DisplayNames([localeFor(lang)], { type: 'currency' });
       var n = _curNames.of(code);
       return n ? n.charAt(0).toUpperCase() + n.slice(1) : code;
     } catch (e) { return code; }
@@ -149,7 +197,7 @@
   window.translateDom = translateDom;
   window.translatePage = translatePage;
   window.I18N = {
-    lang: lang, langs: LANGS, langNames: LANG_NAMES, locale: LOCALES[lang],
+    lang: lang, langs: LANGS, langNames: LANG_NAMES, locale: localeFor(lang), country: COUNTRY, defaultCur: defaultCur(),
     currencies: CURRENCIES, currencyName: currencyName, setLang: setLang, setCur: setCur,
   };
 })();
