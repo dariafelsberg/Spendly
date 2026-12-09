@@ -14,6 +14,7 @@ Spendly/
 │   ├── account.html        Account
 │   ├── login.html          Login / Registrierung
 │   ├── reset-password.html Passwort zurücksetzen (Link verschickt Supabase Auth)
+│   ├── konto-loeschen.html Account löschen ohne App (öffentlich, Link für Google Play)
 │   ├── datenschutz.html · impressum.html · nutzungsbedingungen.html
 │   ├── manifest.json       PWA-Manifest
 │   ├── vercel.json         Sicherheits-Header und täglicher Keepalive (Cron)

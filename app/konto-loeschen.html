@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <script src="assets/js/theme.js"></script>
+  <script src="assets/js/i18n.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#e91e63">
+  <meta name="description" content="Spendly-Account und alle Daten löschen, auch ohne die App.">
+  <link rel="icon" type="image/vnd.microsoft.icon" href="assets/icons/favicon/spendly_favicon_48.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" type="image/svg+xml" href="assets/icons/favicon/spendly-favicon.svg">
+  <link rel="apple-touch-icon" href="assets/icons/spendly_apple_touch_icon_180.png" sizes="180x180">
+  <title>Account löschen - Spendly</title>
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <link rel="stylesheet" href="assets/css/auth.css">
+  <link rel="stylesheet" href="assets/css/pages/konto-loeschen.css">
+  <link rel="manifest" href="manifest.json">
+</head>
+<body>
+
+<!-- Öffentliche Seite zum Löschen des Accounts, auch ohne App (Vorgabe von
+     Google Play: Link zur Account-Löschung im Web). Anmelden, «LÖSCHEN»
+     eintippen, fertig. Wer nicht mehr hineinkommt, beantragt per E-Mail. -->
+<main class="auth-shell del-shell">
+  <div class="auth-column del-column">
+
+    <img class="auth-mark" src="assets/icons/logo_spendly.svg" alt="Spendly">
+
+    <h1 class="auth-title">Spendly-Account löschen</h1>
+    <p class="auth-sub">Hier löschst du deinen Spendly-Account mit allen Daten. Dafür brauchst du die App nicht.</p>
+
+    <!-- Was gelöscht wird und was noch bleibt -->
+    <section class="del-facts" aria-labelledby="delFactsTitle">
+      <h2 class="del-facts-title" id="delFactsTitle">Was gelöscht wird</h2>
+      <ul class="del-list">
+        <li><span class="ico ico-user" aria-hidden="true"></span><span>Dein Account: Benutzername, E-Mail-Adresse und Passwort</span></li>
+        <li><span class="ico ico-wallet" aria-hidden="true"></span><span>Alle Einträge, Konten, Budgets, Kategorien, Tags, Sparziele und Schulden</span></li>
+      </ul>
+      <h2 class="del-facts-title">Was noch bleibt</h2>
+      <ul class="del-list">
+        <li><span class="ico ico-clock" aria-hidden="true"></span><span>In den verschlüsselten Sicherungskopien bleiben deine Daten noch höchstens 90 Tage. Danach werden sie automatisch gelöscht.</span></li>
+      </ul>
+    </section>
+
+    <!-- 1. Anmelden -->
+    <section id="delStepLogin" class="del-step" hidden aria-labelledby="delLoginTitle">
+      <h2 class="del-step-title" id="delLoginTitle">Mit deinem Account anmelden</h2>
+      <p class="del-step-text">So wissen wir, dass der Account dir gehört.</p>
+
+      <button type="button" class="auth-secondary auth-google" id="delGoogleBtn" onclick="delSignInWithGoogle()"><svg class="g-logo" width="18" height="18" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Weiter mit Google</span></button>
+      <div class="auth-divider">oder mit E-Mail</div>
+
+      <form class="auth-form" id="delLoginForm" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="delEmail">E-Mail</label>
+          <input class="form-input" type="email" id="delEmail" autocomplete="email" inputmode="email" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="delPassword">Passwort</label>
+          <div class="password-wrap">
+            <input class="form-input" type="password" id="delPassword" autocomplete="current-password" required>
+            <button type="button" class="pw-toggle" onclick="togglePw('delPassword', this)" aria-label="Passwort anzeigen"><span class="ico ico-eye_open"></span></button>
+          </div>
+        </div>
+        <div class="auth-error" id="delLoginError" role="alert"></div>
+        <button type="submit" class="btn-save auth-submit" id="delLoginBtn">Anmelden</button>
+      </form>
+    </section>
+
+    <!-- 2. Bestätigen -->
+    <section id="delStepConfirm" class="del-step" hidden aria-labelledby="delConfirmTitle">
+      <h2 class="del-step-title" id="delConfirmTitle">Löschen bestätigen</h2>
+      <p class="del-who"><span>Angemeldet als</span> <strong id="delWho" data-no-i18n></strong></p>
+      <p class="del-step-text">Das Löschen kann nicht rückgängig gemacht werden.</p>
+      <div class="form-group">
+        <label class="form-label" for="delConfirmInput">Tippe «LÖSCHEN» zur Bestätigung</label>
+        <input class="form-input" type="text" id="delConfirmInput" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      </div>
+      <div class="auth-error" id="delConfirmError" role="alert"></div>
+      <button type="button" class="btn-save btn-danger auth-submit" id="delConfirmBtn" disabled onclick="delConfirm()">Endgültig löschen</button>
+      <button type="button" class="auth-reset-link del-switch" onclick="delSwitchAccount()">Mit einem anderen Account anmelden</button>
+    </section>
+
+    <!-- 3. Fertig -->
+    <section id="delStepDone" class="del-step del-done" hidden aria-labelledby="delDoneTitle" tabindex="-1">
+      <span class="del-done-ico" aria-hidden="true"><span class="ico ico-check"></span></span>
+      <h2 class="del-step-title" id="delDoneTitle">Account gelöscht</h2>
+      <p class="del-step-text">Dein Spendly-Account und alle Daten darin sind gelöscht. Hast du Spendly auf anderen Geräten benutzt, löschst du die Kopie dort über die Browser-Einstellungen oder indem du die App deinstallierst.</p>
+    </section>
+
+    <!-- Ohne Anmeldung: Antrag per E-Mail -->
+    <section class="del-mail" id="delMail" aria-labelledby="delMailTitle">
+      <h2 class="del-step-title" id="delMailTitle">Du kommst nicht mehr in deinen Account?</h2>
+      <p class="del-step-text">Schreib von der E-Mail-Adresse deines Accounts eine E-Mail mit dem Betreff «Account löschen» an:</p>
+      <p class="del-mail-address"><a id="delMailLink" href="mailto:spendly.help@outlook.com" data-no-i18n>spendly.help@outlook.com</a></p>
+      <p class="del-step-text">Dein Account wird dann innert 30 Tagen gelöscht und du bekommst eine Bestätigung per E-Mail.</p>
+    </section>
+
+    <nav class="del-langs" aria-label="Sprache">
+      <a href="?lang=de" hreflang="de" lang="de" data-no-i18n>Deutsch</a>
+      <a href="?lang=fr" hreflang="fr" lang="fr" data-no-i18n>Français</a>
+      <a href="?lang=it" hreflang="it" lang="it" data-no-i18n>Italiano</a>
+      <a href="?lang=en" hreflang="en" lang="en" data-no-i18n>English</a>
+      <a href="?lang=nl" hreflang="nl" lang="nl" data-no-i18n>Nederlands</a>
+    </nav>
+
+    <footer class="auth-footnote del-foot">
+      <p>Spendly ist eine App von Daria Felsberg.</p>
+      <p class="del-foot-links"><a href="datenschutz.html">Datenschutzerklärung</a> <a href="impressum.html">Impressum</a></p>
+    </footer>
+
+  </div>
+</main>
+
+<script src="assets/vendor/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o"></script><!-- supabase-js 2.45.4, lokal statt von jsDelivr -->
+<script src="assets/js/supabase.js"></script>
+<script src="assets/js/auth.js"></script>
+<script src="assets/js/pages/konto-loeschen.js"></script>
+
+</body>
+</html>

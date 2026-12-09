@@ -191,21 +191,26 @@ function confirmDeleteAccount() {
   const errEl = document.getElementById('deleteAccountError');
   btn.disabled = true;
   errEl.textContent = '';
-  sb.rpc('delete_my_account')
-    .then(({ error }) => {
-      if (error) throw error;
-      // Lokale Kopie entfernen. budgetApp_owner bleibt absichtlich stehen: So
-      // wird ein Rest der Daten nie in ein später erstelltes Konto hochgeladen.
-      ['budgetApp_v2', 'budgetApp_unsynced', 'spendly_lastEntry', 'spendly_hideBalance'].forEach(k => {
-        try { localStorage.removeItem(k); } catch (e) {}
-      });
-      _authStorage.removeItem(SB_STORAGE_KEY);
-      window.top.location.href = 'login.html';
-    })
+  deleteMyAccount()
+    .then(() => { window.top.location.href = 'login.html'; })
     .catch(() => {
       errEl.textContent = t('Der Account konnte nicht gelöscht werden. Bitte prüfe deine Verbindung und versuche es erneut.');
       btn.disabled = false;
     });
+}
+
+// Löscht den angemeldeten Account auf dem Server und die Kopie in diesem
+// Browser. Auch für die öffentliche Seite konto-loeschen.html.
+function deleteMyAccount() {
+  return sb.rpc('delete_my_account').then(({ error }) => {
+    if (error) throw error;
+    // Lokale Kopie entfernen. budgetApp_owner bleibt absichtlich stehen: So
+    // wird ein Rest der Daten nie in ein später erstelltes Konto hochgeladen.
+    ['budgetApp_v2', 'budgetApp_unsynced', 'spendly_lastEntry', 'spendly_hideBalance'].forEach(k => {
+      try { localStorage.removeItem(k); } catch (e) {}
+    });
+    _authStorage.removeItem(SB_STORAGE_KEY);
+  });
 }
 
 // Der Seitenschutz läuft über requireLogin() im <head>; hier werden
