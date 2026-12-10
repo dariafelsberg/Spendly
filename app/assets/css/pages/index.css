@@ -561,9 +561,16 @@
 }
 @media (min-width: 768px) {
   .month-title { grid-column: 1/-1; grid-row: 1; margin: 0; }
-  .budget-section { grid-row: 2/span 2; }
-  .donut-wrapper { grid-row: 2/span 16; }
-  .transactions-section { grid-row: 4/span 3; }
+  /* Links Budget und Einträge je in einer eigenen Zeile, rechts der Donut über alle Zeilen.
+     Die letzte Zeile (1fr) nimmt die Resthöhe des Donuts auf. Sonst verteilt das Raster sie
+     auf alle Zeilen und streckt die linken Karten (.card height:100%): unten zu viel Abstand. */
+  .main { grid-template-rows: auto auto auto 1fr; }
+  /* Abstand zwischen den Karten macht hier das Raster (gap); margin-bottom würde die Karte
+     wegen height:100% unten um 12px verlängern */
+  .main > .card { margin-bottom: 0; }
+  .budget-section { grid-row: 2; }
+  .transactions-section { grid-row: 3; }
+  .donut-wrapper { grid-row: 2/span 3; }
 }
 
 /* ── Hinweis zum ersten Eintrag (nach der Registrierung, solange es keine Einträge gibt).
