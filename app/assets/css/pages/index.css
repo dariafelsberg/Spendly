@@ -100,8 +100,8 @@
   gap: 12px;
 }
 /* Nur das Symbol, ohne rosa Kachel (Daria, 2026-12-10).
-   Grösse = Höhe der drei Zeilen daneben (Label + Betrag + Untertitel):
-   Zeilenhöhe 1.3 × (--fs-label + --fs-xl + --fs-note) + 1px + 2px Abstand ≈ 66px.
+   Grösse = Höhe der zwei Zeilen daneben (Betrag + Untertitel):
+   Zeilenhöhe 1.3 × (--fs-xl + --fs-note) + 2px Abstand ≈ 50px.
    Vertikal in der Mitte des Kärtchens (align-items: center der .budget-section). */
 .budget-icon {
   --budget-lh: 1.3;
@@ -109,15 +109,12 @@
   flex-shrink: 0;
 }
 .budget-icon .ico {
-  width: calc((var(--fs-label) + var(--fs-xl) + var(--fs-note)) * var(--budget-lh) + 3px);
-  height: calc((var(--fs-label) + var(--fs-xl) + var(--fs-note)) * var(--budget-lh) + 3px);
+  width: calc((var(--fs-xl) + var(--fs-note)) * var(--budget-lh) + 2px);
+  height: calc((var(--fs-xl) + var(--fs-note)) * var(--budget-lh) + 2px);
 }
 .budget-info {
   flex: 1;
   min-width: 0;
-}
-.budget-info .section-label {
-  line-height: 1.3;
 }
 .budget-amount {
   line-height: 1.3;
