@@ -99,15 +99,13 @@
   align-items: center;
   gap: 12px;
 }
+/* Nur das Symbol, ohne rosa Kachel (Daria, 2026-12-10) */
 .budget-icon {
-  width: 48px;
   height: 48px;
-  border-radius: var(--radius-sm);
-  background: var(--primary-light);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.3rem;
+  font-size: var(--fs-xl);
   flex-shrink: 0;
 }
 .budget-info {

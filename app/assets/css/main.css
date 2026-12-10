@@ -1750,7 +1750,6 @@ html.theme-anim *::after {
 .ico[style*="--c"] { color: var(--c) !important; }
 :root[data-theme="dark"] .ico[style*="--c"] { color: color-mix(in oklch, var(--c) 60%, var(--text)) !important; }
 /* Dunkelmodus: Symbole in den rosa Kacheln weiss statt pink (Daria) */
-:root[data-theme="dark"] .budget-icon,
 :root[data-theme="dark"] .settings-section-icon,
 :root[data-theme="dark"] .profile-avatar {
   color: #fff;
