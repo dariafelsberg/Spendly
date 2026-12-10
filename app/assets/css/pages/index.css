@@ -102,12 +102,9 @@
 /* Nur das Symbol, ohne rosa Kachel (Daria, 2026-12-10).
    Grösse = Höhe der zwei Zeilen daneben (Betrag + Untertitel):
    Zeilenhöhe 1.3 × (--fs-xl + --fs-note) + 2px Abstand ≈ 50px.
-   Oben um die Label-Zeile («Monatsbudget») versetzt, damit das Symbol
-   genau neben Betrag und Untertitel steht. */
+   Vertikal in der Mitte des Kärtchens (align-items: center der .budget-section). */
 .budget-icon {
   --budget-lh: 1.3;
-  align-self: flex-start;
-  margin-top: calc(var(--fs-label) * var(--budget-lh) + 1px);
   display: flex;
   flex-shrink: 0;
 }
