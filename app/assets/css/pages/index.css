@@ -234,8 +234,11 @@
   cursor: pointer;
   min-width: 0;
 }
-/* Kategorie mit Ausgaben: Farben kommen aus renderDonut() (--cat-bg, --cat-border) */
+/* Kategorie mit Ausgaben: renderDonut() setzt --cat-color. Hintergrund und Rand
+   werden daraus gemischt, das klappt für Hex UND hsl() (eigene Kategorien) */
 .cat-chip.used {
+  --cat-bg: color-mix(in srgb, var(--cat-color) 8%, transparent);
+  --cat-border: color-mix(in srgb, var(--cat-color) 27%, transparent);
   background: var(--cat-bg);
   border-color: var(--cat-border);
   transition: background .15s;

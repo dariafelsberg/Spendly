@@ -252,7 +252,7 @@ function renderDonut() {
     .sort((a, b) => catTotals[b.name] - catTotals[a.name])
     .map(c => {
       const amt = catTotals[c.name];
-      return `<div class="cat-chip used" data-cat="${esc(c.name)}" style="--cat-bg:${esc(c.color)}15;--cat-border:${esc(c.color)}44">
+      return `<div class="cat-chip used" data-cat="${esc(c.name)}" style="--cat-color:${esc(c.color)}">
       <div class="cat-dot" style="background:${esc(c.color)}"></div>
       <span class="cat-name">${catIcon(c)} ${esc(catName(c.name))}</span>
       <span class="cat-amount expense">−${formatNum(amt)}</span>
