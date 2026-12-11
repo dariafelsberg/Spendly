@@ -164,7 +164,14 @@
   font-weight: 700;
   color: var(--primary-dark);
   line-height: 1;
+  /* Das Loch ist 58 % des Donuts breit (r 72 − halber Ring 14, viewBox 200).
+     46 % lässt links und rechts Luft zum Ring; ist der Betrag breiter,
+     wählt fitDonutCenter() (index.js) eine kleinere Schriftstufe */
+  max-width: 46%;
+  white-space: nowrap;
 }
+.donut-center-budget.fit-sm { font-size: var(--fs-body); }
+.donut-center-budget.fit-xs { font-size: var(--fs-note); }
 .donut-center-budget.over {
   color: var(--danger-text);
 }

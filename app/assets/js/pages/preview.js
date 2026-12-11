@@ -45,7 +45,17 @@ function renderPreview() {
     document.getElementById('donutLabel').textContent = t('Ausgaben im {monat}', { monat: now.toLocaleDateString(I18N.locale, { month: 'long' }) });
     document.getElementById('donutSpent').textContent = '';
   }
+  fitDonutCenter();
 }
+// Betrag in der Donut-Mitte: passt er nicht ins Loch (max-width in index.css),
+// eine Schriftstufe kleiner (--fs-body, dann --fs-note), damit er nicht am Ring klebt
+function fitDonutCenter() {
+  const el = document.getElementById('donutBudget');
+  el.classList.remove('fit-sm', 'fit-xs');
+  if (el.scrollWidth > el.clientWidth) el.classList.add('fit-sm');
+  if (el.scrollWidth > el.clientWidth) el.classList.replace('fit-sm', 'fit-xs');
+}
+window.addEventListener('resize', fitDonutCenter);
 
 renderPreview();
 // login.html ruft das auf, wenn die Vorschau erneut gezeigt wird (geänderte Angaben)

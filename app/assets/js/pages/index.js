@@ -163,6 +163,16 @@ function renderBudgetCard() {
   display.textContent = money(state.budget);
 }
 
+// Betrag in der Donut-Mitte: passt er nicht ins Loch (max-width in index.css),
+// eine Schriftstufe kleiner (--fs-body, dann --fs-note), damit er nicht am Ring klebt
+function fitDonutCenter() {
+  const el = document.getElementById('donutBudget');
+  el.classList.remove('fit-sm', 'fit-xs');
+  if (el.scrollWidth > el.clientWidth) el.classList.add('fit-sm');
+  if (el.scrollWidth > el.clientWidth) el.classList.replace('fit-sm', 'fit-xs');
+}
+window.addEventListener('resize', fitDonutCenter); // Donut ist je nach Breite 200–260px gross
+
 function renderDonut() {
   const spent = totalExpenses();
   // In der Mitte: was diesen Monat noch übrig ist (ohne Budget: was ausgegeben wurde)
@@ -189,6 +199,7 @@ function renderDonut() {
     centerSub.textContent = ''; // Gesamtbudget steht im Budget-Kärtchen
   }
   centerEl.classList.toggle('over', state.budget > 0 && rest < 0);
+  fitDonutCenter();
   const nowKey = monthKey(new Date());
   const catTotals = {};
   state.entries.filter(e => e.type === 'expense' && e.date.slice(0, 7) === nowKey).forEach(e => { catTotals[e.category] = (catTotals[e.category] || 0) + e.amount; });
