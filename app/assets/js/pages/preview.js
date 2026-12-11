@@ -48,12 +48,14 @@ function renderPreview() {
   fitDonutCenter();
 }
 // Betrag in der Donut-Mitte: passt er nicht ins Loch (max-width in index.css),
-// eine Schriftstufe kleiner (--fs-body, dann --fs-note), damit er nicht am Ring klebt
+// Schrift in 0.5px-Schritten genau so weit verkleinern, dass er passt (nicht kleiner als --fs-note)
 function fitDonutCenter() {
   const el = document.getElementById('donutBudget');
-  el.classList.remove('fit-sm', 'fit-xs');
-  if (el.scrollWidth > el.clientWidth) el.classList.add('fit-sm');
-  if (el.scrollWidth > el.clientWidth) el.classList.replace('fit-sm', 'fit-xs');
+  el.style.fontSize = '';
+  if (el.scrollWidth <= el.clientWidth) return;
+  const size = parseFloat(getComputedStyle(el).fontSize) * el.clientWidth / el.scrollWidth;
+  const min = parseFloat(getComputedStyle(document.documentElement).fontSize) * 0.825; // --fs-note
+  el.style.fontSize = Math.max(min, Math.floor(size * 2) / 2) + 'px';
 }
 window.addEventListener('resize', fitDonutCenter);
 
