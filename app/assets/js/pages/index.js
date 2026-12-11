@@ -137,19 +137,30 @@ function renderBudgetCard() {
   const display = document.getElementById('budgetDisplay');
   const sub = document.getElementById('budgetSub');
   const cta = document.getElementById('budgetCta');
+  const card = document.getElementById('budgetCard');
+  const edit = document.getElementById('budgetEdit');
   // Leer: kein "CHF 0.00", sondern ein Satz und ein Knopf zum Festlegen
   display.classList.toggle('is-empty', !state.budget);
   if (cta) cta.hidden = !!state.budget;
+  // Mit Budget: nur das Gesamtbudget (was noch verfügbar ist, steht im Donut).
+  // Das ganze Kärtchen öffnet dann das Budget-Fenster; ohne Budget macht das der Knopf.
+  card.classList.toggle('is-editable', !!state.budget);
+  edit.hidden = !state.budget;
+  sub.hidden = !!state.budget;
   if (!state.budget) {
+    card.removeAttribute('role');
+    card.removeAttribute('tabindex');
+    card.removeAttribute('aria-label');
+    card.onclick = null;
     display.textContent = t('Noch kein Budget');
     sub.textContent = t('Leg fest, wie viel du pro Monat ausgeben willst.');
-    sub.className = 'budget-sub';
     return;
   }
+  card.setAttribute('role', 'button');
+  card.setAttribute('tabindex', '0');
+  card.setAttribute('aria-label', t('Budget bearbeiten') + ': ' + money(state.budget));
+  card.onclick = openBudgetModal;
   display.textContent = money(state.budget);
-  const rem = state.budget - spent;
-  sub.textContent = rem >= 0 ? t('Noch {betrag} verfügbar', { betrag: money(rem) }) : t('{betrag} überzogen!', { betrag: money(Math.abs(rem)) });
-  sub.className = 'budget-sub' + (rem < 0 ? ' over' : '');
 }
 
 function renderDonut() {
@@ -175,7 +186,7 @@ function renderDonut() {
   } else {
     centerEl.textContent = (rest < 0 ? '−' : '') + money(Math.abs(rest));
     centerLabel.textContent = t(rest < 0 ? 'über dem Budget' : 'noch verfügbar');
-    centerSub.textContent = t('von {betrag}', { betrag: money(state.budget) });
+    centerSub.textContent = ''; // Gesamtbudget steht im Budget-Kärtchen
   }
   centerEl.classList.toggle('over', state.budget > 0 && rest < 0);
   const nowKey = monthKey(new Date());

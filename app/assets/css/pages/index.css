@@ -132,6 +132,15 @@
 .budget-sub.over {
   color: var(--danger-text);
 }
+/* Mit Budget ist das ganze Kärtchen ein Knopf zum Ändern; der Stift rechts zeigt das an */
+.budget-section.is-editable { cursor: pointer; }
+.budget-edit {
+  flex-shrink: 0;
+  color: var(--muted);
+  width: 1.4em;
+  height: 1.4em;
+}
+/* Gefüllter Stift beim Drücken/Hover: in main.css bei .tx-btn (dort stimmt der Pfad zu den Icons) */
 
 /* ── DONUT */
 .donut-container {

@@ -1427,7 +1427,13 @@ button {
   --ico: url(../icons/ui/trash-fill.svg);
   color: var(--muted);
 }
+.budget-section.is-editable:active .budget-edit {
+  --ico: url(../icons/ui/pencil-fill.svg);
+}
 @media (hover: hover) {
+  .budget-section.is-editable:hover .budget-edit {
+    --ico: url(../icons/ui/pencil-fill.svg);
+  }
   .tx-btn:hover .ico-pencil {
     --ico: url(../icons/ui/pencil-fill.svg);
     color: var(--muted);

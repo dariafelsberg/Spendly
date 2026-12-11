@@ -33,12 +33,13 @@ function renderPreview() {
   center.classList.toggle('is-empty', !budget);
   if (budget) {
     display.textContent = cur() + ' ' + pvNum(budget);
-    sub.textContent = t('Noch {betrag} verfügbar', { betrag: cur() + ' ' + pvNum(budget) });
+    sub.hidden = true; // wie auf Home: verfügbar steht nur im Donut
     center.textContent = cur() + ' ' + pvNum(budget);
     document.getElementById('donutLabel').textContent = t('noch verfügbar');
-    document.getElementById('donutSpent').textContent = t('von {betrag}', { betrag: cur() + ' ' + pvNum(budget) });
+    document.getElementById('donutSpent').textContent = '';
   } else {
     display.textContent = t('Noch kein Budget');
+    sub.hidden = false;
     sub.textContent = t('Leg fest, wie viel du pro Monat ausgeben willst.');
     center.textContent = t('Noch keine');
     document.getElementById('donutLabel').textContent = t('Ausgaben im {monat}', { monat: now.toLocaleDateString(I18N.locale, { month: 'long' }) });

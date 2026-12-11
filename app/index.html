@@ -51,14 +51,15 @@
       <h2 class="month-title" id="monthLabel"></h2>
 
       <!-- Budget card -->
-      <div class="card budget-section">
+      <div class="card budget-section" id="budgetCard">
         <div class="budget-icon"><span class="ico ico-wallet"></span></div>
         <div class="budget-info">
           <div class="section-label">Monatsbudget</div>
           <div class="budget-amount" id="budgetDisplay">CHF 0.00</div>
-          <div class="budget-sub" id="budgetSub">Noch kein Budget gesetzt</div>
+          <div class="budget-sub" id="budgetSub" hidden>Noch kein Budget gesetzt</div>
           <button class="empty-cta" id="budgetCta" onclick="openBudgetModal()" hidden>Budget festlegen</button>
         </div>
+        <span class="budget-edit ico ico-pencil" id="budgetEdit" aria-hidden="true" hidden></span>
       </div>
 
       <!-- Donut chart -->
@@ -71,7 +72,7 @@
           <div class="donut-center">
             <div class="donut-center-budget" id="donutBudget">CHF 0</div>
             <div class="donut-center-label" id="donutLabel">noch verfügbar</div>
-            <div class="donut-center-spent" id="donutSpent">von CHF 0</div>
+            <div class="donut-center-spent" id="donutSpent"></div>
           </div>
           <div class="donut-labels" id="donutLabels"></div>
         </div>
